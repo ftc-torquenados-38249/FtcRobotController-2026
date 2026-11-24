@@ -22,9 +22,9 @@
 
 package org.firstinspires.ftc.teamcode;
 
-import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.Gamepad;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
@@ -59,14 +59,14 @@ For support, contact tech@gobilda.com
 -Ethan Doak
  */
 
-public class SensorGoBildaPinpointExample {
+public class Odometry {
 
     GoBildaPinpointDriver odo; // Declare OpMode member for the Odometry Computer
 
     double oldTime = 0;
 
-    public void initOdometry() {
-        odo = hardwareMap.get(GoBildaPinpointDriver.class,"odo");
+    public static void initOdometry(Telemetry telemetry, GoBildaPinpointDriver odo) {
+
 
         /*
         Set the odometry pod positions relative to the point that the odometry computer tracks around.
@@ -113,13 +113,10 @@ public class SensorGoBildaPinpointExample {
         telemetry.addData("Device Version Number:", odo.getDeviceVersion());
         telemetry.addData("Heading Scalar", odo.getYawScalar());
         telemetry.update();
-
-        // Wait for the game to start (driver presses START)
-        waitForStart();
-        resetRuntime();
     }
 
-    public void Odometry() {
+    public static void UpdateOdometry(Gamepad gamepad1, GoBildaPinpointDriver odo, double frequency, Telemetry telemetry) {
+
         /*
             Request an update from the Pinpoint odometry computer. This checks almost all outputs
             from the device in a single I2C read.
@@ -147,10 +144,8 @@ public class SensorGoBildaPinpointExample {
             of time each cycle takes and finds the frequency (number of updates per second) from
             that cycle time.
              */
-        double newTime = getRuntime();
-        double loopTime = newTime-oldTime;
-        double frequency = 1/loopTime;
-        oldTime = newTime;
+
+
 
 
             /*
