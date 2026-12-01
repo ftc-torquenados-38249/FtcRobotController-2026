@@ -32,6 +32,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
+
 /*
  * This file includes a teleop (driver-controlled) file for the goBILDA® StarterBot with Mecanum
  * Wheels for the 2026-2027 FIRST® Tech Challenge. On top of a mecanum wheel drivetrain, it uses
@@ -63,6 +64,8 @@ public class BioBuzzStarterbotTeleopMecanum extends OpMode {
     private CRServo rightIntakeServo = null;
     private CRServo sorterServo = null;
 
+    private GoBildaPinpointDriver odo = null;
+
 
     /*
      * These two variables are used to control the velocity of the launcher motor.
@@ -91,6 +94,7 @@ public class BioBuzzStarterbotTeleopMecanum extends OpMode {
     // Create a variable to set to the intake.
     double intakePower;
 
+    double oldTime;
     /*
      * Code to run ONCE when the driver hits INIT
      */
@@ -102,6 +106,7 @@ public class BioBuzzStarterbotTeleopMecanum extends OpMode {
          * to 'get' must correspond to the names assigned during the robot configuration
          * step.
          */
+
         leftFrontDrive = hardwareMap.get(DcMotor.class, "fl_wheel");
         rightFrontDrive = hardwareMap.get(DcMotor.class, "fr_wheel");
         leftBackDrive = hardwareMap.get(DcMotor.class, "bl_wheel");
@@ -111,6 +116,7 @@ public class BioBuzzStarterbotTeleopMecanum extends OpMode {
         sorterServo = hardwareMap.get(CRServo.class, "sorter"); //sorter
         leftIntakeServo = hardwareMap.get(CRServo.class, "left_intake_servo");
         rightIntakeServo = hardwareMap.get(CRServo.class, "right_intake_servo");
+        odo = hardwareMap.get(GoBildaPinpointDriver.class,"odo");
 
         /*
          * To drive forward, most robots need the motor on one side to be reversed,
@@ -163,6 +169,8 @@ public class BioBuzzStarterbotTeleopMecanum extends OpMode {
         rightIntakeServo.setDirection(DcMotorSimple.Direction.REVERSE);
         sorterServo.setDirection(DcMotorSimple.Direction.REVERSE);
 
+        Odometry.initOdometry(telemetry, odo);
+
         /*
          * Tell the driver that initialization is complete.
          */
@@ -188,6 +196,11 @@ public class BioBuzzStarterbotTeleopMecanum extends OpMode {
      */
     @Override
     public void loop() {
+        double newTime = getRuntime();
+        double loopTime = newTime-oldTime;
+        double frequency = 1/loopTime;
+        oldTime = newTime;
+        Odometry.UpdateOdometry(gamepad1, odo, frequency, telemetry);
         /*
          * Here we call a function called mecanumDrive. The mecanumDrive function takes the input from
          * the joysticks, and applies power to the drive motors to move the robot as requested
